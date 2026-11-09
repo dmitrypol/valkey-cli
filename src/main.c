@@ -47,7 +47,7 @@ static int mainExchangePing(int socketDescriptor, int traceEnabled) {
     if (traceEnabled) {
         tracePrintBytes("<<", buffer, replySizeBytes);
     }
-    if (respParseReply(buffer, replySizeBytes, &reply) == -1) {
+    if (respDecodeReply(buffer, replySizeBytes, &reply) == -1) {
         return -1;
     }
     return respPrintReply(&reply);

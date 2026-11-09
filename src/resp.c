@@ -1,4 +1,4 @@
-/* Encodes PING and parses its RESP2 simple-string reply.
+/* Encodes PING and decodes its RESP2 simple-string reply.
  * All storage is static or caller-owned to keep this first step small. */
 #include "resp.h"
 
@@ -15,8 +15,8 @@ const char *respEncodePing(void) {
     return "*1\r\n$4\r\nPING\r\n";
 }
 
-/* Parses +PONG\r\n into caller-owned text; returns 0 or -1. */
-int respParseReply(const char *buffer, size_t bufferSizeBytes, respReply *reply) {
+/* Decodes +PONG\r\n into caller-owned text; returns 0 or -1. */
+int respDecodeReply(const char *buffer, size_t bufferSizeBytes, respReply *reply) {
     /* Simple string on the wire: +PONG\r\n.
      * '+' identifies the type; the final CRLF is framing, not text. */
     if (bufferSizeBytes < 3 || bufferSizeBytes > RESP_REPLY_SIZE_BYTES ||
@@ -37,7 +37,7 @@ int respParseReply(const char *buffer, size_t bufferSizeBytes, respReply *reply)
     return 0;
 }
 
-/* Prints the parsed text without its RESP framing; returns 0 or -1. */
+/* Prints the decoded text without its RESP framing; returns 0 or -1. */
 int respPrintReply(const respReply *reply) {
     if (puts(reply->text) == EOF) {
         perror("Cannot print reply");

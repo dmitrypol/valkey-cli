@@ -12,8 +12,8 @@ typedef struct respReply {
 
 /* Returns borrowed, static bytes for a PING command; do not free them. */
 const char *respEncodePing(void);
-/* Parses one complete simple string into caller storage; returns 0 or -1. */
-int respParseReply(const char *buffer, size_t bufferSizeBytes, respReply *reply);
+/* Decodes one complete simple string into caller storage; returns 0 or -1. */
+int respDecodeReply(const char *buffer, size_t bufferSizeBytes, respReply *reply);
 /* Prints the caller-owned simple string; returns 0 or -1. */
 int respPrintReply(const respReply *reply);
 

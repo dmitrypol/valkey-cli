@@ -7,7 +7,7 @@ Scope and RESP guardrails
 • Don't build TLS, authentication, cluster mode, pipelining, RESP3, or command history and line editing.
 • Send every command as an array of bulk strings: *<count>\r\n, then $<length>\r\n<bytes>\r\n for each argument.
 • Read until a full reply has arrived, since one reply can come in over several reads.
-• Comment the parser generously. Above each reply type's code, show an example of its bytes on the wire.
+• Comment the decoder generously. Above each reply type's code, show an example of its bytes on the wire.
 Keep application source code and headers in src/, with a handful of small, focused modules.
 File structure and readability
 The code is written to be read and learned from. Clarity beats brevity everywhere: a longer, obvious version is always better than a short, clever one.
@@ -18,7 +18,7 @@ Inside every .c file, in this order
 4. Structs: types used only inside this file.
 5. Static helpers: small private functions, each doing one thing.
 6. Public functions: in the same order as the header lists them.
-   Separate each group with a comment banner such as /* ===== Parsing helpers ===== */, so the layout is easy to scan.
+   Separate each group with a comment banner such as /* ===== Decoding helpers ===== */, so the layout is easy to scan.
    Inside every .h file, in this order
 1. An include guard, for example VALKEY_CLI_RESP_H.
 2. Only the includes the header needs.
@@ -34,7 +34,7 @@ Inside every .c file, in this order
    • Write out steps that show how RESP works, even when a shortcut exists, so the reader can follow each byte.
    • Use blank lines to separate the logical steps inside a function, with a short comment over each step when it helps.
    Naming
-   • Functions are lowerCamelCase with a module prefix: respEncodeCommand, respParseReply, connectionOpen.
+   • Functions are lowerCamelCase with a module prefix: respEncodeCommand, respDecodeReply, connectionOpen.
    • Use the lifecycle verbs consistently: Create/Destroy for heap objects, Init/Deinit for structs the caller owns, Open/Close for sockets, Get/Set for fields.
    • No single-letter or very short variable names, loop counters included: argumentIndex, not i.
    • Say whether a number is a count, an index or a size, and give units: argumentCount, elementIndex, bufferSizeBytes, timeoutMilliseconds.

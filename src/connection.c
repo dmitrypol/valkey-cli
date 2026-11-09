@@ -1,5 +1,5 @@
 /* Opens a TCP connection to the local Valkey server.
- * Keeps socket operations separate from RESP encoding and parsing. */
+ * Keeps socket operations separate from RESP encoding and decoding. */
 #include "connection.h"
 
 #include <arpa/inet.h>
