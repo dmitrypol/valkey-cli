@@ -6,7 +6,7 @@
 #define RESP_REQUEST_SIZE_BYTES 1024
 #define RESP_REPLY_SIZE_BYTES 1024
 
-/* Caller-owned storage: this PING-only demo needs no heap objects. */
+/* Caller-owned storage for a decoded RESP2 simple-string reply. */
 typedef struct respReply {
     char text[RESP_REPLY_SIZE_BYTES];
 } respReply;

@@ -21,4 +21,12 @@ check '>> *1\r\n$4\r\nPING\r\n
 << +PONG\r\n
 PONG' --trace PING
 
+check "PONG" ping
+check '>> *2\r\n$6\r\nSELECT\r\n$1\r\n0\r\n
+<< +OK\r\n
+OK' --trace SELECT 0
+# Expire smoke keys so the demo leaves no lasting test data.
+check "OK" SET "valkey-cli:smoke:$$" "hello world" EX 1
+check "OK" SET "valkey-cli:smoke:$$" "" EX 1
+
 exit "$fail"

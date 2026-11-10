@@ -1,4 +1,4 @@
-/* Sends one PING command to a local Valkey server.
+/* Sends one command and its arguments to a local Valkey server.
  * Connects the socket, RESP and trace modules for this learning demo. */
 #include "connection.h"
 #include "resp.h"
@@ -29,13 +29,14 @@ static int mainReadReply(int socketDescriptor, char *buffer, size_t *replySizeBy
     return -1;
 }
 
-/* Encodes and sends PING; returns 0 or -1, allocating nothing. */
-static int mainSendPing(int socketDescriptor, int traceEnabled) {
-    const char *arguments[] = {"PING"};
+/* Encodes and sends caller-owned arguments; returns 0 or -1, no allocation. */
+static int mainSendRequest(int socketDescriptor, size_t argumentCount,
+                           const char *const arguments[], int traceEnabled) {
     char request[RESP_REQUEST_SIZE_BYTES];
     size_t requestSizeBytes;
 
-    if (respEncodeRequest(1, arguments, request, sizeof(request), &requestSizeBytes) == -1) {
+    if (respEncodeRequest(argumentCount, arguments, request, sizeof(request),
+                          &requestSizeBytes) == -1) {
         return -1;
     }
     if (traceEnabled) {
@@ -44,13 +45,14 @@ static int mainSendPing(int socketDescriptor, int traceEnabled) {
     return connectionSendAll(socketDescriptor, request, requestSizeBytes);
 }
 
-/* Sends PING and prints its reply; returns 0 or -1, allocating nothing. */
-static int mainExchangePing(int socketDescriptor, int traceEnabled) {
+/* Sends a request and prints its decoded reply; returns 0 or -1, no allocation. */
+static int mainExchangeRequest(int socketDescriptor, size_t argumentCount,
+                               const char *const arguments[], int traceEnabled) {
     char buffer[RESP_REPLY_SIZE_BYTES];
     size_t replySizeBytes;
     respReply reply;
 
-    if (mainSendPing(socketDescriptor, traceEnabled) == -1 ||
+    if (mainSendRequest(socketDescriptor, argumentCount, arguments, traceEnabled) == -1 ||
         mainReadReply(socketDescriptor, buffer, &replySizeBytes) == -1) {
         return -1;
     }
@@ -63,15 +65,16 @@ static int mainExchangePing(int socketDescriptor, int traceEnabled) {
     return respPrintReply(&reply);
 }
 
-/* Opens and closes the socket around PING; returns 0 or -1. */
-static int mainRunPing(int traceEnabled) {
+/* Opens and closes the socket around one request; returns 0 or -1, no allocation. */
+static int mainRunCommand(size_t argumentCount, const char *const arguments[],
+                          int traceEnabled) {
     int socketDescriptor;
     int result;
 
     if (connectionOpen(&socketDescriptor) == -1) {
         return -1;
     }
-    result = mainExchangePing(socketDescriptor, traceEnabled);
+    result = mainExchangeRequest(socketDescriptor, argumentCount, arguments, traceEnabled);
     if (connectionClose(socketDescriptor) == -1) {
         return -1;
     }
@@ -80,13 +83,13 @@ static int mainRunPing(int traceEnabled) {
 
 /* ===== Program entry ===== */
 
-/* Accepts PING and optional --trace; returns a process exit status. */
+/* Accepts command arguments and optional --trace; returns a process exit status. */
 int main(int argumentCount, char **arguments) {
-    int traceEnabled = argumentCount == 3 && strcmp(arguments[1], "--trace") == 0;
+    int traceEnabled = argumentCount > 1 && strcmp(arguments[1], "--trace") == 0;
     int commandIndex = traceEnabled ? 2 : 1;
 
-    if (argumentCount != commandIndex + 1 || strcmp(arguments[commandIndex], "PING") != 0) {
-        fprintf(stderr, "Usage: %s [--trace] PING\n", arguments[0]);
+    if (argumentCount <= commandIndex) {
+        fprintf(stderr, "Usage: %s [--trace] command [argument ...]\n", arguments[0]);
         return EXIT_FAILURE;
     }
     /* Report broken connections as write errors rather than SIGPIPE exits. */
@@ -94,5 +97,8 @@ int main(int argumentCount, char **arguments) {
         perror("Cannot ignore SIGPIPE");
         return EXIT_FAILURE;
     }
-    return mainRunPing(traceEnabled) == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+    /* The request path borrows argv as read-only strings, just like the encoder. */
+    int result = mainRunCommand((size_t)(argumentCount - commandIndex),
+                                (const char *const *)&arguments[commandIndex], traceEnabled);
+    return result == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
