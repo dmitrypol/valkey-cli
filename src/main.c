@@ -29,18 +29,28 @@ static int mainReadReply(int socketDescriptor, char *buffer, size_t *replySizeBy
     return -1;
 }
 
+/* Encodes and sends PING; returns 0 or -1, allocating nothing. */
+static int mainSendPing(int socketDescriptor, int traceEnabled) {
+    const char *arguments[] = {"PING"};
+    char request[RESP_REQUEST_SIZE_BYTES];
+    size_t requestSizeBytes;
+
+    if (respEncodeRequest(1, arguments, request, sizeof(request), &requestSizeBytes) == -1) {
+        return -1;
+    }
+    if (traceEnabled) {
+        tracePrintBytes(">>", request, requestSizeBytes);
+    }
+    return connectionSendAll(socketDescriptor, request, requestSizeBytes);
+}
+
 /* Sends PING and prints its reply; returns 0 or -1, allocating nothing. */
 static int mainExchangePing(int socketDescriptor, int traceEnabled) {
-    const char *request = respEncodePing();
-    size_t requestSizeBytes = strlen(request);
     char buffer[RESP_REPLY_SIZE_BYTES];
     size_t replySizeBytes;
     respReply reply;
 
-    if (traceEnabled) {
-        tracePrintBytes(">>", request, requestSizeBytes);
-    }
-    if (connectionSendAll(socketDescriptor, request, requestSizeBytes) == -1 ||
+    if (mainSendPing(socketDescriptor, traceEnabled) == -1 ||
         mainReadReply(socketDescriptor, buffer, &replySizeBytes) == -1) {
         return -1;
     }
