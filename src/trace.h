@@ -4,6 +4,6 @@
 #include <stddef.h>
 
 /* Prints caller-owned wire bytes with visible CR and LF; allocates nothing. */
-void tracePrintBytes(const char *direction, const char *buffer, size_t bufferSizeBytes);
+void tracePrintBytes(const char *sendReceiveMarker, const char *bytes, size_t sizeBytes);
 
 #endif
