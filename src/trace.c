@@ -7,15 +7,15 @@
 /* ===== Public trace operations ===== */
 
 /* Prints a labelled wire buffer; returns nothing and allocates nothing. */
-void tracePrintBytes(const char *direction, const char *buffer, size_t bufferSizeBytes) {
-    printf("%s ", direction);
-    for (size_t byteIndex = 0; byteIndex < bufferSizeBytes; byteIndex++) {
-        if (buffer[byteIndex] == '\r') {
+void tracePrintBytes(const char *sendReceiveMarker, const char *bytes, size_t sizeBytes) {
+    printf("%s ", sendReceiveMarker);
+    for (size_t byteIndex = 0; byteIndex < sizeBytes; byteIndex++) {
+        if (bytes[byteIndex] == '\r') {
             fputs("\\r", stdout);
-        } else if (buffer[byteIndex] == '\n') {
+        } else if (bytes[byteIndex] == '\n') {
             fputs("\\n", stdout);
         } else {
-            putchar((unsigned char)buffer[byteIndex]);
+            putchar((unsigned char)bytes[byteIndex]);
         }
     }
     putchar('\n');

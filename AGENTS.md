@@ -34,7 +34,7 @@ Inside every .c file, in this order
    • Write out steps that show how RESP works, even when a shortcut exists, so the reader can follow each byte.
    • Use blank lines to separate the logical steps inside a function, with a short comment over each step when it helps.
    Naming
-   • Functions are lowerCamelCase with a module prefix: respEncodeCommand, respDecodeReply, connectionOpen.
+   • Functions are lowerCamelCase with a module prefix: respEncodeRequest, respDecodeReply, connectionOpen.
    • Use the lifecycle verbs consistently: Create/Destroy for heap objects, Init/Deinit for structs the caller owns, Open/Close for sockets, Get/Set for fields.
    • No single-letter or very short variable names, loop counters included: argumentIndex, not i.
    • Say whether a number is a count, an index or a size, and give units: argumentCount, elementIndex, bufferSizeBytes, timeoutMilliseconds.

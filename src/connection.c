@@ -46,13 +46,14 @@ int connectionOpen(int *socketDescriptor) {
 }
 
 /* Repeats writes until every caller-owned byte is sent; returns 0 or -1. */
-int connectionSendAll(int socketDescriptor, const char *buffer, size_t bufferSizeBytes) {
+int connectionSendAll(int socketDescriptor, const char *bytes, size_t sizeBytes) {
     size_t sentSizeBytes = 0;
 
-    while (sentSizeBytes < bufferSizeBytes) {
-        ssize_t writtenSizeBytes = write(socketDescriptor, buffer + sentSizeBytes,
-                                         bufferSizeBytes - sentSizeBytes);
-        if (writtenSizeBytes == -1 && errno == EINTR) {
+    while (sentSizeBytes < sizeBytes) {
+        ssize_t writtenSizeBytes =
+            write(socketDescriptor, bytes + sentSizeBytes, sizeBytes - sentSizeBytes);
+        if (writtenSizeBytes == -1 &&
+            errno == EINTR) {
             continue;
         }
         if (writtenSizeBytes <= 0) {
